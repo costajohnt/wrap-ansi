@@ -225,6 +225,9 @@ const getColonColorToken = parameter => {
 	}
 };
 
+// Terminals read an empty parameter as 0. A missing one is `undefined` and gives `NaN`.
+const parseSgrParameter = parameter => parameter === '' ? 0 : Number.parseInt(parameter, 10);
+
 const getSgrTokens = sgrParameters => {
 	const parameters = sgrParameters.split(';');
 	const sgrTokens = [];
@@ -240,7 +243,7 @@ const getSgrTokens = sgrParameters => {
 			continue;
 		}
 
-		const code = parameter === '' ? ANSI_SGR_RESET : Number.parseInt(parameter, 10);
+		const code = parseSgrParameter(parameter);
 
 		if (!Number.isFinite(code)) {
 			continue;
@@ -251,17 +254,17 @@ const getSgrTokens = sgrParameters => {
 				break;
 			}
 
-			const mode = Number.parseInt(parameters[index + 1], 10);
-			const colorIndex = Number.parseInt(parameters[index + 2], 10);
+			const mode = parseSgrParameter(parameters[index + 1]);
+			const colorIndex = parseSgrParameter(parameters[index + 2]);
 			if (mode === ANSI_SGR_COLOR_MODE_256 && Number.isFinite(colorIndex)) {
 				sgrTokens.push({code, open: [code, mode, colorIndex].join(';'), hasArguments: true});
 				index += 2;
 				continue;
 			}
 
-			const red = Number.parseInt(parameters[index + 2], 10);
-			const green = Number.parseInt(parameters[index + 3], 10);
-			const blue = Number.parseInt(parameters[index + 4], 10);
+			const red = parseSgrParameter(parameters[index + 2]);
+			const green = parseSgrParameter(parameters[index + 3]);
+			const blue = parseSgrParameter(parameters[index + 4]);
 			if (mode === ANSI_SGR_COLOR_MODE_RGB && Number.isFinite(red) && Number.isFinite(green) && Number.isFinite(blue)) {
 				sgrTokens.push({code, open: [code, mode, red, green, blue].join(';'), hasArguments: true});
 				index += 4;

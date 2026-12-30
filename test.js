@@ -236,6 +236,16 @@ test('#43, tracks a parameter that follows an extended color in the same sequenc
 	assert.equal(afterRgb, '\u{1B}[38;2;255;0;0;1mabcde\u{1B}[22m\u{1B}[39m\n\u{1B}[38;2;255;0;0m\u{1B}[1mfghij\u{1B}[39m\u{1B}[22m');
 });
 
+test('reads an empty extended color parameter as 0', () => {
+	const options = {hard: true, trim: false, wordWrap: false};
+
+	assert.equal(wrapAnsi('\u{1B}[38;5;mab\u{1B}[39m', 1, options), '\u{1B}[38;5;ma\u{1B}[39m\n\u{1B}[38;5;0mb\u{1B}[39m');
+	assert.equal(wrapAnsi('\u{1B}[48;2;;10;mab\u{1B}[49m', 1, options), '\u{1B}[48;2;;10;ma\u{1B}[49m\n\u{1B}[48;2;0;10;0mb\u{1B}[49m');
+
+	// A parameter after the color is still tracked.
+	assert.equal(wrapAnsi('\u{1B}[38;5;;1mab\u{1B}[39;22m', 1, options), '\u{1B}[38;5;;1ma\u{1B}[22m\u{1B}[39m\n\u{1B}[38;5;0m\u{1B}[1mb\u{1B}[39;22m');
+});
+
 test('does not treat zero-argument semicolon color modes as colors', () => {
 	for (const mode of [0, 1]) {
 		const result = wrapAnsi(`\u{1B}[38;${mode}mabcdefghij\u{1B}[39m`, 5, {hard: true});
